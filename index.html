@@ -2012,7 +2012,8 @@ function drawPm(){
     const m=busMin(near,LIVE_PM.time,LIVE_PM.perStop), at=new Date(now+m*60000);
     cands.push({no,m,at});
     const lv=m<=5?"red":(m<=10?"amber":"green"), pct=Math.max(0,Math.round((MAXS-near.left)/MAXS*100));
-    const arr=h.to.map(t=>`<span class="dest"><b>${fmt(new Date(at.getTime()+Math.round(t.stops*(LIVE_PM.perStop?LIVE_PM.perStop/60:STOP_MIN))*60000))}</b> ${esc(t.n)}</span>`).join("");
+    const RIDE=(LIVE_PM.ride||{})[no]; // 실측 '타고 n정거장 가는 시간'(초), 없으면 정거장 수 × 1정거장 시간
+    const arr=h.to.map(t=>`<span class="dest"><b>${fmt(new Date(at.getTime()+(RIDE&&RIDE[t.stops]>0?RIDE[t.stops]*1000:Math.round(t.stops*(LIVE_PM.perStop?LIVE_PM.perStop/60:STOP_MIN))*60000)))}</b> ${esc(t.n)}</span>`).join("");
     cards.push(`<div class="bc ${lv} wide"><div class="bc-h"><span class="bus-no">${esc(no)}</span><span class="bc-at">${fmt(at)} 정류장 도착</span></div>
       <div class="bc-m">${m===0?"도착":`${m}<small>분</small>`}</div>
       ${near.left<=NEAR?trackHTML([near],NEAR,LIVE_PM.time,LIVE_PM.perStop,"pm|"+no):`<div class="bar"><i style="width:${pct}%"></i></div>`}
