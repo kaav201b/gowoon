@@ -90,6 +90,8 @@ h2{font-size:18px}
 .ev-row b{display:block;font-size:15px;font-weight:600}
 .ev-row p{margin:2px 0 0;font-size:13px;color:var(--muted)}
 .ev-row.exam b{color:#f03e3e}
+.exsch{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:4px;font-size:13px;color:var(--ink2)}
+.exsch em{font-style:normal;font-weight:600;margin-right:4px;color:#f03e3e}.exsch .past{opacity:.45}.exsch .now{font-weight:700}
 .ev-row b{display:flex;align-items:center;gap:6px}
 .evi{display:inline-grid;place-items:center;width:20px;height:20px;flex:none}
 .evi svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
@@ -1373,7 +1375,21 @@ const DATA = {
     "tip": "범위가 넓어 — 굵은 글씨·용어 위주로 여러 번 빠르게 돌려 보기"
    }
   ],
-  "ver": 3
+  "ver": 3,
+  "days": {
+   "20261207": [
+    "공통수학2",
+    "한국사2"
+   ],
+   "20261208": [
+    "한국사2",
+    "통합사회2",
+    "통합과학2"
+   ],
+   "20261209": [],
+   "20261210": [],
+   "20261211": []
+  }
  },
  "busTT": {
   "202": {
@@ -2064,8 +2080,11 @@ const EVI={
     const label=n>0?"D-"+n:(n===0?"오늘":"진행중");
     const exam=/시험|고사/.test(e.n);
     const kind=exam?"exam":(/방학/.test(e.n)?"vac":(/개학|종업/.test(e.n)?"sch":"evt"));
+    // 날짜별 시험 과목 (나이스 시간표에서 자동, update.py가 채움)
+    const ED=exam&&DATA.exam&&DATA.exam.from===e.from&&DATA.exam.days;
+    const sched=ED?`<div class="exsch">${Object.keys(ED).sort().map(k=>`<span class="${k<todayK?"past":(k===todayK?"now":"")}"><em>${+k.slice(6,8)}(${WD[toD(k).getDay()]})</em>${ED[k].length?ED[k].map(s=>esc(short(s))).join("·"):"과목 미정"}</span>`).join("")}</div>`:"";
     const pct=exam&&n>0?Math.max(4,Math.round((1-Math.min(n,30)/30)*100)):0;
-    return `<div class="ev-row${exam?" exam":""}"><div class="dd ${n<=7||exam?"soon":""}"><span class="num">${label}</span><small>${md(e.from)}${e.to&&e.to!==e.from?"~"+(+e.to.slice(6,8))+".":""}</small></div><div><b><span class="evi">${EVI[kind]}</span>${esc(e.n)}</b>${e.sub?`<p>${esc(e.sub)}</p>`:""}${exam&&n>0?`<div class="exbar"><i style="width:${pct}%"></i></div><p class="exl">시험까지 ${n}일 · 한 달 전부터 차오름</p>`:""}</div></div>`}).join("");
+    return `<div class="ev-row${exam?" exam":""}"><div class="dd ${n<=7||exam?"soon":""}"><span class="num">${label}</span><small>${md(e.from)}${e.to&&e.to!==e.from?"~"+(+e.to.slice(6,8))+".":""}</small></div><div><b><span class="evi">${EVI[kind]}</span>${esc(e.n)}</b>${sched||(e.sub?`<p>${esc(e.sub)}</p>`:"")}${exam&&n>0?`<div class="exbar"><i style="width:${pct}%"></i></div><p class="exl">시험까지 ${n}일 · 한 달 전부터 차오름</p>`:""}</div></div>`}).join("");
 })();
 
 // 시간표

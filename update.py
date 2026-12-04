@@ -90,6 +90,30 @@ def build_days(days):
 
 HOLIDAYS = []
 
+EXAM_RE = re.compile(r"^\d+회고사\s*")  # 나이스 시간표의 '2회고사공통수학2' 같은 시험 교시
+
+
+def build_exam_days(exam, today):
+    """시험 기간 나이스 시간표에서 날짜별 시험 과목을 뽑음 (학교가 과목을 등록하면 자동으로 채워짐)."""
+    if not exam or exam.get("to", "") < ymd(today):
+        return None
+    rows = call("hisTimetable", GRADE=GRADE, CLASS_NM=CLASS, TI_FROM_YMD=exam["from"], TI_TO_YMD=exam["to"])
+    codes = {s["s"] for s in exam.get("subj", [])}
+    days = {}
+    d = datetime.strptime(exam["from"], "%Y%m%d")
+    while ymd(d) <= exam["to"]:
+        if d.weekday() < 5:
+            days[ymd(d)] = []
+        d += timedelta(days=1)
+    for r in sorted(rows, key=lambda r: (r["ALL_TI_YMD"], int(r["PERIO"]))):
+        k, t = r["ALL_TI_YMD"], r["ITRT_CNTNT"].strip()
+        if k not in days or not EXAM_RE.match(t):
+            continue
+        s = EXAM_RE.sub("", t)
+        if s in codes and s not in days[k]:  # 시험 과목만 (진로활동 같은 자습 교시는 뺌)
+            days[k].append(s)
+    return days
+
 
 def build_events(old_events, today, first_day):
     keep = [e for e in old_events if e.get("src") != "나이스" and e.get("to", e["from"]) >= ymd(today)]
@@ -261,6 +285,14 @@ def main():
     data["holidays"] = HOLIDAYS  # 공휴일(버스 휴일 시간표 적용)
     data["updated"] = today.strftime("%Y-%m-%d")
     data["ttPartial"] = False
+
+    if data.get("exam"):
+        try:
+            ed = build_exam_days(data["exam"], today)
+            if ed is not None:
+                data["exam"]["days"] = ed
+        except Exception as e:  # 시험 일정 실패해도 나머지 갱신은 계속
+            print("시험 일정 갱신 건너뜀:", e)
 
     try:
         data["weather"] = build_weather(now)
