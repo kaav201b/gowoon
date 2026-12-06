@@ -241,6 +241,8 @@ h2{font-size:18px}
 .meal li{font-size:13px;line-height:1.5;color:var(--ink2);overflow-wrap:anywhere}
 .meal li:first-child{font-weight:700;color:var(--ink)}
 .nomeal{font-size:13px;color:var(--muted)}
+.mline{margin-top:8px;font-size:12px;line-height:1.45;color:var(--ink2)}
+.mall{margin-top:3px;font-size:11px;line-height:1.4;color:var(--muted)}
 
 /* 수행 */
 .pa-list{display:flex;flex-direction:column}
@@ -292,6 +294,7 @@ h2{font-size:18px}
 .pi-sub{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
 .pi-sub::before{content:"";width:8px;height:8px;border-radius:3px;background:hsl(var(--h) 60% 55%)}
 .pi-tt{font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pi-todo{font-size:12px;color:#7048e8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pi-r{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
 .pi-r em{font-style:normal;font-size:12px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
 .pi-r em.hot{color:#f03e3e}
@@ -1582,7 +1585,14 @@ const WXI={
 
 // 오늘의 한 줄 (날짜마다 바뀜)
 const QUOTES=[["천 리 길도 한 걸음부터", "속담"], ["시작이 반이다", "속담"], ["티끌 모아 태산", "속담"], ["낙숫물이 댓돌을 뚫는다", "속담"], ["급할수록 돌아가라", "속담"], ["실패는 성공의 어머니", "속담"], ["늦었다고 생각할 때가 가장 빠를 때다", "격언"], ["오늘 할 일을 내일로 미루지 말자", "격언"], ["우공이산(愚公移山): 꾸준히 하면 산도 옮긴다", "고사성어"], ["마부작침(磨斧作針): 도끼를 갈면 바늘이 된다", "고사성어"], ["고진감래(苦盡甘來): 고생 끝에 낙이 온다", "고사성어"], ["일취월장(日就月將): 날마다 달마다 자란다", "고사성어"], ["형설지공(螢雪之功): 반딧불과 눈빛으로 공부해 이룬 성과", "고사성어"], ["배우고 때때로 익히면 또한 기쁘지 아니한가", "공자, 『논어』"], ["아는 것을 안다 하고 모르는 것을 모른다 하는 것, 그것이 아는 것이다", "공자, 『논어』"], ["아는 것이 힘이다", "프랜시스 베이컨"], ["기하학에는 왕도가 없다", "유클리드"], ["Stay hungry, stay foolish.", "스티브 잡스"], ["중요한 것은 질문을 멈추지 않는 것이다", "알베르트 아인슈타인"], ["천재는 1%의 영감과 99%의 노력으로 이루어진다", "토머스 에디슨"]];
-(function(){const n=Math.floor(today0/864e5);const q=QUOTES[((n%QUOTES.length)+QUOTES.length)%QUOTES.length];
+// AI가 미리 써 둔 '챙길 것' (저녁 6시 이후에는 다음 날 것). 없으면 명언
+const AI=DATA.ai||{};
+(function(){
+  const bk=(()=>{if(now.getHours()>=18){const nx=keys.find(k=>k>todayK);if(nx&&(AI.days||{})[nx])return nx;}return focus;})();
+  const b=(AI.days||{})[bk];
+  if(b){const lead=bk===todayK?"오늘":(toD(bk)-today0===864e5?"내일":WD[toD(bk).getDay()]+"요일");
+    $("quote").innerHTML=`<svg class="qi" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span><b>${lead} 챙길 것</b> ${esc(b)}</span>`;return;}
+  const n=Math.floor(today0/864e5);const q=QUOTES[((n%QUOTES.length)+QUOTES.length)%QUOTES.length];
   $("quote").innerHTML=`<svg class="qi" viewBox="0 0 24 24"><path d="M10 7H6a2 2 0 0 0-2 2v4h5v5H4M20 7h-4a2 2 0 0 0-2 2v4h5v5h-5"/></svg>${esc(q[0])}${q[1]&&q[1]!=="고사성어"?`<small>${esc(q[1])}</small>`:""}`;})();
 
 
@@ -1994,7 +2004,7 @@ const FAV=/치킨|닭강정|떡볶이|피자|돈[까가]스|햄버거|버거|스
   const mf=(()=>{if(now.getHours()>=18){const nx=keys.find(k=>k>todayK);if(nx)return nx;}return focus;})();
   $("meal").innerHTML=keys.map(k=>{const ms=DATA.days[k].meal||[];
     return `<div class="mday ${k===mf?"today":""}" data-k="${k}"><h3>${WD[toD(k).getDay()]}<small>${md(k)}</small>${k===mf&&k!==todayK?`<em class="nx">${(()=>{const n=Math.round((toD(k)-today0)/864e5);return n===1?"내일":n===2?"모레":WD[toD(k).getDay()]+"요일";})()}</em>`:""}</h3>`+
-      (ms.length?ms.map(m=>`<div class="meal"><div class="mh"><b>${m.t}</b><span>${m.cal}kcal</span></div><ul>${dishes(m.m).map(x=>`<li${FAV.test(x)?' class="fav"':""}>${esc(x)}</li>`).join("")}</ul></div>`).join("")
+      (ms.length?ms.map(m=>`<div class="meal"><div class="mh"><b>${m.t}</b><span>${m.cal}kcal</span></div><ul>${dishes(m.m).map(x=>`<li${FAV.test(x)?' class="fav"':""}>${esc(x)}</li>`).join("")}</ul></div>`).join("")+((AI.meals||{})[k]?`<div class="mline">${esc(AI.meals[k])}</div>`:"")+(k===mf&&(AI.allergy||{})[k]?`<div class="mall">알레르기: ${esc(AI.allergy[k])}</div>`:"")
         :`<div class="nomeal">${isExamDay(k)?"수능 날, 급식 없어":"급식 없는 날"}</div>`)+"</div>";}).join("");
   const t=$("meal").querySelector(`[data-k="${mf}"]`);
   if(t)requestAnimationFrame(()=>{$("meal").scrollLeft=t.offsetLeft-16;});
@@ -2034,7 +2044,7 @@ const FAV=/치킨|닭강정|떡볶이|피자|돈[까가]스|햄버거|버거|스
       <div class="pi-row">
         <input type="checkbox" class="chk" data-a="done" data-i="${i}" ${isDone?"checked":""} aria-label="${esc(x[0])} 완료">
         <button type="button" class="pi-main" data-a="tog" data-i="${i}" aria-expanded="${open.has(k)}">
-          <span class="pi-sub">${esc(x[0])}</span><span class="pi-tt">${esc(title)}</span>
+          <span class="pi-sub">${esc(x[0])}</span><span class="pi-tt">${esc(title)}</span>${!isDone&&(AI.pa||{})[k]?`<span class="pi-todo">오늘: ${esc(AI.pa[k])}</span>`:""}
         </button>
         <span class="pi-r" data-a="tog" data-i="${i}">${ddTxt?`<em class="${dd<=3?"hot":""}">${ddTxt}</em>`:""}<small>${esc(x[4]||"")}</small></span>
       </div>

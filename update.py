@@ -306,6 +306,12 @@ def main():
         except Exception as e:  # 버스 정보 실패해도 시간표·급식 갱신은 계속
             print("버스 정보 갱신 건너뜀:", e)
 
+    try:  # AI 문구 (실패해도 나머지 갱신은 계속, 지난 문구는 날짜가 맞을 때만 페이지에 표시됨)
+        from ai import build_ai
+        data["ai"] = build_ai(data, today)
+    except Exception as e:
+        print("AI 문구 건너뜀:", e)
+
     block = "\nconst DATA = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n"
     open(HTML, "w", encoding="utf-8").write(html[:a] + block + html[b:])
     print(f"갱신 완료: {ymd(days[0])}~{ymd(days[-1])}, 일정 {len(data['events'])}건")
