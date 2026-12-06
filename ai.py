@@ -35,15 +35,15 @@ def fetch_notes(url):
 
 
 def build_ai(data, today):
-    """DATA["ai"] = {model, made, days:{날짜: 챙길 것}, meals:{날짜: 한 줄}, pa:{수행 id: 오늘 할 일}, allergy:{날짜: 성분}}"""
+    """DATA["ai"] = {model, made, days:{날짜: 챙길 것}, meals:{날짜: 한 줄}, pa:{수행 id: 오늘 할 일}, ideas:{수행 id: [아이디어]}, allergy:{날짜: 성분}}"""
     out = dict(data.get("ai") or {})
     url = (data.get("bus") or {}).get("live")
     try:
         if not url:
             raise RuntimeError("버스 웹 앱 주소(bus.live) 없음")
         n = fetch_notes(url)
-        if n.get("days") or n.get("meals") or n.get("pa"):
-            out = {k: n.get(k) for k in ("model", "made", "days", "meals", "pa") if n.get(k) is not None}
+        if n.get("days") or n.get("meals") or n.get("pa") or n.get("ideas"):
+            out = {k: n.get(k) for k in ("model", "made", "days", "meals", "pa", "ideas") if n.get(k) is not None}
             print(f"AI 문구 받음: {n.get('model')}, {n.get('made')}")
         else:
             print("AI 문구 없음 (Apps Script makeAiNotes가 아직 안 돌았을 수 있음)")
