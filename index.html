@@ -2102,7 +2102,7 @@ const FAV=/치킨|닭강정|떡볶이|피자|돈[까가]스|햄버거|버거|스
     </div>`;
   }
   function draw(){
-    if(!paList.length){$("pa").innerHTML='<div class="nomeal">이번 주는 수행평가 없어. 시험 공부 집중!</div>';$("paRing").innerHTML="";return;}
+    if(!paList.length){$("pa").innerHTML='<div class="nomeal">이번 주는 수행평가 없어.'+(DATA.exam&&DATA.exam.to>=todayK?' 시험 공부 집중!':'')+'</div>';$("paRing").innerHTML="";return;}
     const all=paList.map((x,i)=>{const dl=deadline(x);const dd=dl?Math.round((dl-today0)/864e5):null;
       return {x,i,dl,dd,due:dl&&dl>=ws&&dl<=we,done:!!done[id(x)]};});
     const dn=all.filter(o=>o.done).length;
